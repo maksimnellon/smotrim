@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Комната — {site}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script src="/common.js"></script>
+</head>
+<body>
+<div class="room">
+  <header class="room-top">
+    <div class="room-title">
+      <a href="/" class="logo-mark" aria-label="На главную"><svg width="20" height="20" viewBox="0 0 24 24" fill="#140806" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></a>
+      <div class="room-name">
+        <b data-site-name></b>
+        <span id="room-code">Комната</span>
+      </div>
+      <span class="sync off" id="sync"><span class="dot"></span><span id="sync-text">Подключение…</span></span>
+    </div>
+    <div class="invite">
+      <span class="room-link" id="room-link"></span>
+      <button class="btn btn-accent" type="button" id="invite-btn">Пригласить друзей</button>
+    </div>
+  </header>
+
+  <main class="room-main">
+    <div class="stage">
+      <div class="video" id="video">
+        <div id="player"></div>
+        <div class="empty" id="empty">
+          <h2>Что смотрим?</h2>
+          <p>Вставьте ссылку на видео с YouTube в поле под плеером.</p>
+        </div>
+        <div class="empty" id="unblock" hidden style="background:rgba(10,10,16,.7)">
+          <p>Браузер не дал включить видео со звуком сам.</p>
+          <button class="btn btn-accent" type="button" id="unblock-btn">Включить видео</button>
+        </div>
+        <div class="fx" id="fx"></div>
+      </div>
+
+      <div class="video-bar">
+        <form id="video-form" novalidate>
+          <label for="video-url" class="sr-only">Ссылка на видео YouTube</label>
+          <input id="video-url" type="text" inputmode="url" autocomplete="off" placeholder="Ссылка на видео YouTube">
+          <button class="btn btn-accent" type="submit">Включить всем</button>
+        </form>
+      </div>
+      <p class="form-error" id="video-error" role="alert" style="margin:-8px 0 0"></p>
+
+      <section class="voice" aria-label="Участники и голосовой чат">
+        <div class="people" id="people"></div>
+        <div class="voice-ctrl">
+          <label class="duck"><input type="checkbox" id="duck" checked> Тише фильм, когда говорят</label>
+          <button class="btn btn-dark" type="button" id="voice-join"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path id="voice-join-ic"/></svg>Голосовой чат</button>
+          <button class="round" type="button" id="mic-btn" hidden aria-label="Выключить микрофон"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path id="mic-ic"/></svg></button>
+          <button class="btn btn-danger" type="button" id="voice-leave" hidden>Выйти из голосового</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Чат комнаты">
+      <div class="side-head"><h2>Чат комнаты</h2><span id="count">0 сообщений</span></div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div>
+        <div class="label" style="margin-bottom:8px">Реакция поверх видео</div>
+        <div class="reacts" id="reacts"></div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:8px">Стикеры</div>
+        <div class="stickers" id="stickers"></div>
+      </div>
+      <form class="chat-form" id="chat-form">
+        <label for="chat-input" class="sr-only">Сообщение</label>
+        <input id="chat-input" maxlength="500" autocomplete="off" placeholder="Написать сообщение…">
+        <button type="submit" aria-label="Отправить"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14L21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"/></svg></button>
+      </form>
+    </aside>
+  </main>
+</div>
+
+<div class="modal-bg" id="join-modal">
+  <form class="modal" id="join-form" novalidate>
+    <h2>Как вас зовут?</h2>
+    <p>Имя увидят друзья в чате и в списке участников.</p>
+    <label for="name-input" class="sr-only">Ваше имя</label>
+    <input id="name-input" maxlength="24" autocomplete="nickname" placeholder="Например, Максим">
+    <p class="form-error" id="name-error" role="alert" style="margin:0"></p>
+    <button class="btn btn-accent" type="submit">Войти в комнату</button>
+  </form>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/room.js"></script>
+</body>
+</html>

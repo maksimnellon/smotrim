@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site} — смотрите YouTube вместе</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script src="/common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" class="logo">
+      <span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="#140806" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="logo-name" data-site-name></span>
+    </a>
+    <nav>
+      <a class="link" href="#features">Возможности</a>
+      <a class="link" href="#how">Как это работает</a>
+      <a class="btn btn-accent" href="#" data-create>Создать комнату</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <span class="pill"><span class="dot"></span>Совместный просмотр в браузере</span>
+        <h1>Кино на всех, <span>где бы вы ни были</span></h1>
+        <p class="lead">Вставьте ссылку на YouTube, позовите друзей и смотрите синхронно — с голосовым чатом, сообщениями, стикерами и реакциями прямо поверх видео.</p>
+        <form class="start-form" id="start-form" novalidate>
+          <label for="hero-url" class="sr-only">Ссылка на видео YouTube</label>
+          <input id="hero-url" type="text" inputmode="url" autocomplete="off" placeholder="https://youtube.com/watch?v=…">
+          <button class="btn btn-accent" type="submit">Смотреть вместе <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <p class="fine">Бесплатно · В браузере и на телефоне · Качество до 4K</p>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <div class="scene">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="900" fill="#141A33"/>
+            <circle cx="1160" cy="270" r="200" fill="#FFD7A1" opacity="0.08"/>
+            <circle cx="1160" cy="270" r="110" fill="#FFD7A1"/>
+            <polygon points="0,620 260,430 520,600 820,380 1120,590 1400,450 1600,560 1600,900 0,900" fill="#232B52"/>
+            <polygon points="0,740 340,560 700,720 1000,600 1360,760 1600,680 1600,900 0,900" fill="#12162C"/>
+          </svg>
+          <span class="badge"><span class="dot"></span>Синхронно · 5 зрителей</span>
+          <div class="fx" id="demo-fx"></div>
+        </div>
+        <div class="preview-people">
+          <div class="stack">
+            <span class="av" style="background:#FF5C4D">Вы</span>
+            <span class="av" style="background:#8B7CFF;box-shadow:0 0 0 2px #8B7CFF">А</span>
+            <span class="av" style="background:#3DDC97">М</span>
+            <span class="av" style="background:#FFC24A">Л</span>
+            <span style="margin-left:12px;font-size:14px;color:#A3A2B5">Аня говорит…</span>
+          </div>
+          <span class="bubble">Марк: сейчас будет лучшая сцена</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2>Как будто сидите на одном диване</h2>
+      <div class="cards">
+        <article class="card">
+          <span class="ic" style="background:#2B1715;color:#FF7A6E"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg></span>
+          <h3>Синхронно у всех</h3>
+          <p>Пауза, перемотка и скорость срабатывают у каждого в одну и ту же секунду.</p>
+        </article>
+        <article class="card">
+          <span class="ic" style="background:#1D1A36;color:#A89CFF"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 10a7 7 0 0 0 14 0M8 21h8M12 17v4"/></svg></span>
+          <h3>Голосовой чат</h3>
+          <p>Обсуждайте сюжет вслух. Фильм сам становится тише, когда кто-то говорит.</p>
+        </article>
+        <article class="card">
+          <span class="ic" style="background:#10281F;color:#3DDC97"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg></span>
+          <h3>Чат и стикеры</h3>
+          <p>Пишите, не перебивая фильм, и отвечайте стикерами на самые громкие сцены.</p>
+        </article>
+        <article class="card">
+          <span class="ic" style="background:#2A2110;color:#FFC24A"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6"/></svg></span>
+          <h3>Реакции на экране</h3>
+          <p>Сердечки и смех всплывают поверх видео сразу у всех участников комнаты.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <h2>Три шага до сеанса</h2>
+      <ol class="steps">
+        <li><span class="num">01</span><h3>Создайте комнату</h3><p>Вставьте ссылку на видео с YouTube — или создайте пустую комнату и выберите видео внутри.</p></li>
+        <li><span class="num">02</span><h3>Отправьте ссылку друзьям</h3><p>Они откроют её в браузере или на телефоне — ничего устанавливать не нужно.</p></li>
+        <li><span class="num">03</span><h3>Смотрите и общайтесь</h3><p>Включите микрофон, бросайте реакции и спорьте в чате, кто убийца.</p></li>
+      </ol>
+    </section>
+
+    <section class="cta">
+      <h2>Пятничное кино начинается здесь</h2>
+      <a class="btn" href="#" data-create>Создать комнату</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="logo-name" data-site-name></span>
+    <span>© <span id="year"></span> <span data-site-name></span></span>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function go(videoId) {
+    const id = randomRoomId();
+    location.href = '/r/' + id + (videoId ? '?v=' + encodeURIComponent(videoId) : '');
+  }
+
+  document.getElementById('start-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = document.getElementById('hero-url').value;
+    const err = document.getElementById('form-error');
+    if (!val.trim()) { go(null); return; }
+    const vid = parseYouTubeId(val);
+    if (!vid) { err.textContent = 'Не похоже на ссылку YouTube. Скопируйте адрес видео из браузера или кнопкой «Поделиться».'; return; }
+    err.textContent = '';
+    go(vid);
+  });
+  document.getElementById('hero-url').addEventListener('input', () => { document.getElementById('form-error').textContent = ''; });
+  document.querySelectorAll('[data-create]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(null); }));
+
+  // Демо-реакции в превью
+  const fx = document.getElementById('demo-fx');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let n = 0;
+  setInterval(() => {
+    if (reduce.matches || document.hidden) return;
+    const r = REACTIONS[n++ % REACTIONS.length];
+    const s = document.createElement('span');
+    s.style.background = r.bg;
+    s.style.right = (Math.random() * 24) + 'px';
+    s.innerHTML = `<svg viewBox="0 0 24 24" stroke="${r.ink}"><path d="${ICONS[r.id]}"/></svg>`;
+    fx.appendChild(s);
+    setTimeout(() => s.remove(), 2700);
+  }, 900);
+</script>
+</body>
+</html>
