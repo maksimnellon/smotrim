@@ -3,6 +3,7 @@ const path = require('path');
 const http = require('http');
 const express = require('express');
 const { Server } = require('socket.io');
+const stickers = require('./stickers');
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -30,6 +31,9 @@ app.get('/config', (req, res) => {
 });
 
 app.get('/healthz', (req, res) => res.send('ok'));
+
+// Стикерпаки из Telegram (если задан TELEGRAM_BOT_TOKEN)
+stickers.mount(app);
 
 // ---- Состояние комнат (в памяти) ----
 const rooms = new Map();
@@ -182,9 +186,18 @@ io.on('connection', (socket) => {
     io.to(room.id).emit('chat', msg);
   });
 
-  socket.on('sticker', ({ id } = {}) => {
-    if (!room || !allowChat() || !STICKERS.includes(id)) return;
-    const msg = { from: user.id, name: user.name, color: user.color, sticker: id, at: nowLabel() };
+  socket.on('sticker', ({ id, pack } = {}) => {
+    if (!room || !allowChat()) return;
+    let sticker;
+    if (pack) {
+      // Стикер из Telegram-пака
+      if (typeof pack !== 'string' || typeof id !== 'string' || !stickers.has(pack, id)) return;
+      sticker = { pack, id, kind: stickers.kindOf(pack, id) };
+    } else {
+      if (!STICKERS.includes(id)) return;
+      sticker = id;
+    }
+    const msg = { from: user.id, name: user.name, color: user.color, sticker, at: nowLabel() };
     pushHistory(msg);
     io.to(room.id).emit('chat', msg);
   });

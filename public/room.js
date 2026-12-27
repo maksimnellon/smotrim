@@ -264,12 +264,20 @@
       el.textContent = m.text;
     } else {
       const isMe = me && m.from === me.id;
-      const st = m.sticker ? STICKERS.find((s) => s.id === m.sticker) : null;
-      const body = st
+      const tg = m.sticker && typeof m.sticker === 'object' ? m.sticker : null;
+      const st = m.sticker && !tg ? STICKERS.find((s) => s.id === m.sticker) : null;
+      const body = tg
+        ? `<span class="msg-tg" role="img" aria-label="Стикер"></span>`
+        : st
         ? `<span class="msg-sticker" style="background:${st.bg}" role="img" aria-label="${escapeHtml(st.label)}"><svg class="i" viewBox="0 0 24 24" stroke="${st.ink}" aria-hidden="true"><path d="${ICONS[st.id]}"/></svg></span>`
-        : `<span class="msg-text">${escapeHtml(m.text)}</span>`;
+        : `<span class="msg-text">${escapeHtml(m.text || '')}</span>`;
       el.className = 'msg';
       el.innerHTML = `<span class="av" style="background:${m.color}">${escapeHtml(isMe ? 'Вы' : initials(m.name))}</span><div class="msg-body"><b>${escapeHtml(isMe ? 'Вы' : m.name)}<time>${timeLabel(m.at)}</time></b>${body}</div>`;
+      if (tg) {
+        const pack = tgPacks.find((p) => p.name === tg.pack);
+        const info = pack && pack.stickers.find((x) => x.id === tg.id);
+        el.querySelector('.msg-tg').appendChild(tgSticker({ ...tg, thumb: info ? info.thumb : true, emoji: info ? info.emoji : '' }, 'chat'));
+      }
       messageCount += 1;
       $('count').textContent = `${messageCount} ${plural(messageCount, 'сообщение', 'сообщения', 'сообщений')}`;
     }
@@ -295,15 +303,144 @@
     $('reacts').appendChild(b);
   });
 
-  STICKERS.forEach((s) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.style.background = s.bg;
-    b.setAttribute('aria-label', s.label);
-    b.innerHTML = `<svg class="i" viewBox="0 0 24 24" stroke="${s.ink}" aria-hidden="true"><path d="${ICONS[s.id]}"/></svg>`;
-    b.addEventListener('click', () => socket && socket.emit('sticker', { id: s.id }));
-    $('stickers').appendChild(b);
-  });
+  // ---------- Стикеры: паки из Telegram, если они настроены, иначе базовые ----------
+  function renderBasicStickers() {
+    $('stickers').classList.remove('tg');
+    $('stickers').innerHTML = '';
+    STICKERS.forEach((s) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.background = s.bg;
+      b.setAttribute('aria-label', s.label);
+      b.innerHTML = `<svg class="i" viewBox="0 0 24 24" stroke="${s.ink}" aria-hidden="true"><path d="${ICONS[s.id]}"/></svg>`;
+      b.addEventListener('click', () => socket && socket.emit('sticker', { id: s.id }));
+      $('stickers').appendChild(b);
+    });
+  }
+
+  let tgPacks = [];
+  let activePack = 0;
+  const canWebm = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+  let lottieLoading = null;
+
+  function loadLottie() {
+    if (window.lottie) return Promise.resolve(window.lottie);
+    if (!lottieLoading) {
+      lottieLoading = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = '/vendor/lottie_light.min.js';
+        sc.onload = () => resolve(window.lottie);
+        sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+    return lottieLoading;
+  }
+
+  function stickerUrl(pack, id, thumb) {
+    return `/sticker/${encodeURIComponent(pack)}/${encodeURIComponent(id)}${thumb ? '?thumb=1' : ''}`;
+  }
+
+  // Рисует стикер. mode: 'tray' — в панели (анимация только при наведении), 'chat' — в сообщении
+  function tgSticker(st, mode) {
+    const box = document.createElement('span');
+    box.className = 'tg-st';
+    const still = () => {
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = '';
+      img.src = stickerUrl(st.pack, st.id, true);
+      img.onerror = () => { img.remove(); box.textContent = st.emoji || '?'; };
+      return img;
+    };
+    if (st.kind === 'webp') {
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = '';
+      img.src = stickerUrl(st.pack, st.id);
+      box.appendChild(img);
+      return box;
+    }
+    if (st.kind === 'webm' && !canWebm) { box.appendChild(still()); return box; }
+    if (mode === 'tray' && st.thumb) {
+      // В панели — статичная картинка, анимация при наведении (меньше нагрузки на компьютер)
+      box.appendChild(still());
+      let anim = null;
+      box.parentElementReady = (btn) => {
+        btn.addEventListener('mouseenter', () => { if (!anim) anim = playInto(box, st, true); });
+        btn.addEventListener('mouseleave', () => { if (anim) { anim.stop(); anim = null; box.innerHTML = ''; box.appendChild(still()); } });
+      };
+      return box;
+    }
+    playInto(box, st, mode !== 'chat');
+    if (mode === 'chat') box.addEventListener('click', () => playInto(box, st, false));
+    return box;
+  }
+
+  // Проигрывает анимированный (.tgs) или видео (.webm) стикер внутри box
+  function playInto(box, st, loop) {
+    box.innerHTML = '';
+    if (st.kind === 'webm') {
+      const v = document.createElement('video');
+      v.src = stickerUrl(st.pack, st.id);
+      v.muted = true; v.autoplay = true; v.playsInline = true; v.loop = loop;
+      box.appendChild(v);
+      v.play().catch(() => {});
+      return { stop: () => { v.pause(); v.removeAttribute('src'); v.load(); } };
+    }
+    let a = null;
+    let stopped = false;
+    loadLottie().then((lottie) => {
+      if (stopped) return;
+      a = lottie.loadAnimation({ container: box, renderer: 'svg', loop: loop ? true : 2, autoplay: true, path: stickerUrl(st.pack, st.id) });
+    }).catch(() => { box.textContent = st.emoji || '?'; });
+    return { stop: () => { stopped = true; if (a) a.destroy(); } };
+  }
+
+  function renderTgTabs() {
+    const tabs = $('sticker-tabs');
+    tabs.hidden = false;
+    tabs.innerHTML = '';
+    tgPacks.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(i === activePack));
+      b.textContent = p.title;
+      b.title = p.title;
+      b.addEventListener('click', () => { activePack = i; renderTgTabs(); renderTgGrid(); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function renderTgGrid() {
+    const grid = $('stickers');
+    grid.classList.add('tg');
+    grid.innerHTML = '';
+    const p = tgPacks[activePack];
+    if (!p) return;
+    p.stickers.forEach((s) => {
+      const st = { ...s, pack: p.name };
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Стикер ${s.emoji || ''}`.trim());
+      const el = tgSticker(st, 'tray');
+      b.appendChild(el);
+      if (el.parentElementReady) el.parentElementReady(b);
+      b.addEventListener('click', () => socket && socket.emit('sticker', { pack: p.name, id: s.id }));
+      grid.appendChild(b);
+    });
+    grid.scrollTop = 0;
+  }
+
+  renderBasicStickers();
+  fetch('/stickers').then((r) => r.json()).then((list) => {
+    if (!Array.isArray(list) || !list.length) return;
+    tgPacks = list.filter((p) => p.stickers && p.stickers.length);
+    if (!tgPacks.length) return;
+    renderTgTabs();
+    renderTgGrid();
+  }).catch(() => {});
 
   function burst(id) {
     const r = REACTIONS.find((x) => x.id === id);
