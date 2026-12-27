@@ -139,11 +139,11 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .duck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .duck input { width: 18px; height: 18px; accent-color: var(--violet); }
 
-.side { flex: 1 1 340px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.side { flex: 1 1 340px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 120px); min-height: 480px; position: sticky; top: 20px; }
 .side-head { display: flex; align-items: center; justify-content: space-between; }
 .side-head h2 { margin: 0; font-size: 17px; }
 .side-head span { font-size: 13px; color: var(--muted); }
-.messages { height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+.messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
 .msg { display: flex; gap: 10px; align-items: flex-start; }
 .msg .av { width: 30px; height: 30px; font-size: 12px; }
 .msg-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -155,12 +155,12 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .msg.system { justify-content: center; font-size: 12px; color: var(--faint); }
 .label { font-size: 12px; color: var(--muted); }
 .reacts { display: flex; gap: 8px; }
-.reacts button { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
+.reacts button { flex: 1; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
 .reacts button:hover { border-color: #4A4A60; }
 .stickers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .stickers button { aspect-ratio: 1; border-radius: 14px; border: 0; display: flex; align-items: center; justify-content: center; }
 .stickers button svg { width: 26px; height: 26px; }
-.stickers.tg { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); max-height: 232px; overflow-y: auto; padding-right: 4px; }
+.stickers.tg { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); max-height: 220px; overflow-y: auto; padding-right: 4px; }
 .stickers.tg button { background: transparent; padding: 4px; border-radius: 12px; }
 .stickers.tg button:hover, .stickers.tg button:focus-visible { background: var(--surface-2); }
 .tg-st { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
@@ -170,6 +170,9 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .sticker-tabs button[aria-selected="true"] { background: var(--surface-2); color: var(--text); border-color: #4A4A60; }
 .msg-tg { width: 128px; height: 128px; cursor: pointer; }
 .chat-form { display: flex; gap: 8px; background: var(--input); border: 1px solid var(--border); border-radius: 14px; padding: 6px; }
+.sticker-panel { border-top: 1px solid var(--border); padding-top: 12px; }
+.chat-form .st-toggle { background: transparent; color: var(--muted); }
+.chat-form .st-toggle:hover, .chat-form .st-toggle[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
 .chat-form button { width: 44px; height: 44px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; }
 
 /* Окно входа */
@@ -186,7 +189,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   .cta { padding: 36px 28px; }
   .room-top, .room-main { padding-left: 14px; padding-right: 14px; }
   .room-link { display: none; }
-  .messages { height: 280px; }
+  .side { height: auto; position: static; min-height: 0; }
+  .messages { flex: none; height: 50vh; }
   .video-bar .btn { padding: 8px 12px; font-size: 14px; }
   .fx { bottom: 16px; height: 85%; }
 }

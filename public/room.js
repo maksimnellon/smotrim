@@ -433,6 +433,15 @@
     grid.scrollTop = 0;
   }
 
+  // Панель стикеров открывается кнопкой рядом с полем ввода
+  function setStickerPanel(open) {
+    $('sticker-panel').hidden = !open;
+    $('sticker-toggle').setAttribute('aria-expanded', String(open));
+    if (open) $('messages').scrollTop = $('messages').scrollHeight;
+  }
+  $('sticker-toggle').addEventListener('click', () => setStickerPanel($('sticker-panel').hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sticker-panel').hidden) setStickerPanel(false); });
+
   renderBasicStickers();
   fetch('/stickers').then((r) => r.json()).then((list) => {
     if (!Array.isArray(list) || !list.length) return;
